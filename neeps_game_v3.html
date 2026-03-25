@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEEPS — Play & Win 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@300;400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0f1b3d;--navy2:#1a2d5a;--green:#1b4d2e;--green2:#2a7a47;
+  --gold:#d4a843;--gold2:#f0c96b;--red:#c0392b;--white:#fff;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;min-height:100%;font-family:'DM Sans',sans-serif;background:var(--navy);color:#fff;overflow-x:hidden;}
+
+.screen{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px;}
+.screen.active{display:flex;}
+
+h1,h2{font-family:'Cormorant Garamond',serif;}
+.btn{padding:13px 32px;border-radius:50px;border:none;font-family:'DM Sans',sans-serif;font-weight:700;font-size:clamp(13px,2vw,16px);cursor:pointer;transition:all .3s;letter-spacing:1px;}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;}
+.btn-gold:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(212,168,67,.4);}
+.btn-outline{background:transparent;border:2px solid var(--gold);color:var(--gold);}
+.btn-outline:hover{background:var(--gold);color:#000;}
+.btn-green{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;}
+
+.stars-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.star-p{position:absolute;background:#fff;border-radius:50%;animation:twinkle ease infinite;}
+@keyframes twinkle{0%,100%{opacity:.1;}50%{opacity:.7;}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+@keyframes bounceIn{0%{opacity:0;transform:scale(.5);}60%{transform:scale(1.1);}100%{opacity:1;transform:scale(1);}}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1;}100%{transform:translateY(100vh) rotate(720deg);opacity:0;}}
+
+/* ══ LANDING ══ */
+#landing{background:radial-gradient(ellipse at center,#1a2d5a 0%,#0a1020 100%);text-align:center;}
+.land-logo{width:clamp(90px,18vw,140px);height:clamp(90px,18vw,140px);object-fit:contain;background:#fff;border-radius:50%;padding:8px;box-shadow:0 0 50px rgba(212,168,67,.5);margin-bottom:20px;animation:float 3s ease infinite;position:relative;z-index:1;}
+.land-title{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,6vw,60px);font-weight:700;line-height:1.1;margin-bottom:8px;position:relative;z-index:1;}
+.land-sub{font-size:clamp(13px,1.8vw,17px);color:rgba(255,255,255,.55);margin-bottom:28px;letter-spacing:2px;position:relative;z-index:1;}
+
+.social-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:28px;position:relative;z-index:1;}
+.soc-btn{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:30px;font-size:clamp(11px,1.5vw,14px);font-weight:600;cursor:pointer;text-decoration:none;transition:all .3s;border:1.5px solid;}
+.soc-insta{color:#e1306c;border-color:#e1306c;background:rgba(225,48,108,.1);}
+.soc-fb{color:#1877f2;border-color:#1877f2;background:rgba(24,119,242,.1);}
+.soc-yt{color:#ff0000;border-color:#ff0000;background:rgba(255,0,0,.1);}
+.soc-wa{color:#25d366;border-color:#25d366;background:rgba(37,211,102,.1);}
+.soc-btn:hover{transform:translateY(-3px);filter:brightness(1.2);}
+
+/* ══ REGISTER ══ */
+#register{background:linear-gradient(160deg,#0a1020,var(--navy));}
+.reg-card{background:rgba(255,255,255,.05);border:1px solid rgba(212,168,67,.2);border-radius:24px;padding:clamp(24px,5vw,40px);max-width:440px;width:100%;backdrop-filter:blur(20px);animation:fadeUp .8s ease forwards;position:relative;z-index:1;}
+.reg-title{font-family:'Cormorant Garamond',serif;font-size:clamp(24px,4vw,36px);color:var(--gold);margin-bottom:6px;text-align:center;}
+.reg-sub{font-size:13px;color:rgba(255,255,255,.4);text-align:center;margin-bottom:24px;letter-spacing:1px;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:12px;color:rgba(255,255,255,.5);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.field input,.field select{width:100%;padding:12px 16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:12px;color:#fff;font-size:15px;font-family:'DM Sans',sans-serif;transition:border-color .3s;-webkit-appearance:none;}
+.field input:focus,.field select:focus{outline:none;border-color:var(--gold);}
+.field input::placeholder{color:rgba(255,255,255,.25);}
+.field select option{background:var(--navy);color:#fff;}
+
+/* ══ HUB ══ */
+#hub{background:linear-gradient(160deg,#050d1e,var(--navy));text-align:center;}
+.hub-welcome{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,4vw,40px);margin-bottom:6px;}
+.score-display{display:inline-flex;align-items:center;gap:8px;background:rgba(212,168,67,.15);border:1px solid rgba(212,168,67,.3);padding:8px 20px;border-radius:30px;font-size:14px;color:var(--gold);font-weight:700;margin-bottom:28px;}
+.games-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,75vw),1fr));gap:14px;max-width:620px;width:100%;margin-bottom:20px;}
+.game-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:22px 14px;cursor:pointer;transition:all .3s;text-align:center;position:relative;overflow:hidden;}
+.game-card:hover{transform:translateY(-5px);border-color:rgba(212,168,67,.4);}
+.game-card .gc-icon{font-size:clamp(34px,6vw,48px);margin-bottom:10px;}
+.game-card .gc-name{font-family:'Cormorant Garamond',serif;font-size:clamp(17px,3vw,22px);margin-bottom:4px;}
+.game-card .gc-desc{font-size:11px;color:rgba(255,255,255,.4);letter-spacing:1px;}
+.game-card .gc-pts{position:absolute;top:10px;right:10px;background:var(--gold);color:#000;font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;}
+.game-card.completed{border-color:var(--green2);}
+.game-card.completed::after{content:'✓ Done';position:absolute;bottom:8px;right:8px;background:var(--green2);color:#fff;font-size:9px;padding:2px 8px;border-radius:10px;font-weight:700;}
+
+/* ══ QUIZ ══ */
+#quiz-screen{background:linear-gradient(160deg,#050d1e,var(--navy));}
+.quiz-header{text-align:center;margin-bottom:20px;width:100%;max-width:580px;}
+.quiz-progress-bar{height:4px;background:rgba(255,255,255,.1);border-radius:2px;margin-bottom:14px;overflow:hidden;}
+.quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--green2),var(--gold));transition:width .5s ease;}
+.quiz-q-num{font-size:12px;color:rgba(255,255,255,.4);letter-spacing:3px;margin-bottom:8px;}
+.quiz-question{font-family:'Cormorant Garamond',serif;font-size:clamp(18px,3.5vw,28px);font-weight:700;line-height:1.3;margin-bottom:20px;text-align:center;max-width:580px;}
+.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:560px;width:100%;}
+.q-opt{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.15);border-radius:14px;padding:13px 14px;cursor:pointer;transition:all .3s;font-size:clamp(12px,1.8vw,14px);text-align:left;color:#fff;font-family:'DM Sans',sans-serif;}
+.q-opt:hover{border-color:var(--gold);background:rgba(212,168,67,.1);}
+.q-opt.correct{border-color:var(--green2);background:rgba(42,122,71,.2);animation:pulse .4s ease;}
+.q-opt.wrong{border-color:var(--red);background:rgba(192,57,43,.2);animation:shake .4s ease;}
+.quiz-feedback{margin-top:14px;font-size:14px;font-weight:700;min-height:20px;}
+
+/* ══ SPIN ══ */
+#spin-screen{background:linear-gradient(160deg,#060e20,var(--navy));text-align:center;}
+.spin-title{font-family:'Cormorant Garamond',serif;font-size:clamp(24px,4vw,40px);margin-bottom:6px;}
+.wheel-wrap{position:relative;display:inline-block;margin-bottom:16px;}
+.wheel-pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:22px solid var(--gold);z-index:10;filter:drop-shadow(0 0 6px rgba(212,168,67,.8));}
+#wheelCanvas{border-radius:50%;box-shadow:0 0 40px rgba(212,168,67,.3);display:block;}
+.spin-result{min-height:46px;font-size:clamp(15px,2.5vw,20px);font-family:'Cormorant Garamond',serif;color:var(--gold);font-weight:700;}
+
+/* ══ MEMORY ══ */
+#memory-screen{background:linear-gradient(160deg,#050d1e,var(--navy));text-align:center;}
+.mem-title{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,4vw,36px);margin-bottom:4px;}
+.mem-stats{display:flex;gap:16px;justify-content:center;margin-bottom:16px;font-size:13px;color:rgba(255,255,255,.5);}
+.mem-stats span{color:var(--gold);font-weight:700;}
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,1.5vw,10px);max-width:min(380px,88vw);width:100%;margin-bottom:14px;}
+.mem-card{aspect-ratio:1;border-radius:12px;cursor:pointer;perspective:600px;}
+.mem-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,.2,.2,1);}
+.mem-card.flipped .mem-inner,.mem-card.matched .mem-inner{transform:rotateY(180deg);}
+.mem-front,.mem-back{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;}
+.mem-front{background:linear-gradient(135deg,var(--navy2),#1a3a6a);border:1.5px solid rgba(212,168,67,.2);font-size:clamp(18px,4vw,26px);}
+.mem-back{background:linear-gradient(135deg,var(--green),var(--green2));border:1.5px solid var(--green2);font-size:clamp(22px,5vw,30px);transform:rotateY(180deg);}
+.mem-card.matched .mem-back{background:linear-gradient(135deg,#1b4d2e,#2a7a47);border-color:var(--gold);box-shadow:0 0 12px rgba(212,168,67,.3);}
+
+/* ══ RESULTS ══ */
+#results-screen{background:radial-gradient(ellipse at center,#1a2d5a 0%,#060d1e 100%);text-align:center;}
+.result-trophy{font-size:clamp(55px,12vw,85px);margin-bottom:10px;animation:bounceIn .8s ease;}
+.result-name{font-family:'Cormorant Garamond',serif;font-size:clamp(24px,5vw,44px);}
+.result-score{font-family:'Bebas Neue',sans-serif;font-size:clamp(55px,12vw,95px);color:var(--gold);line-height:1;text-shadow:0 0 30px rgba(212,168,67,.5);}
+.result-label{font-size:12px;color:rgba(255,255,255,.4);letter-spacing:3px;margin-bottom:18px;}
+.badges-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;}
+.badge{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);padding:7px 14px;border-radius:20px;font-size:12px;display:flex;align-items:center;gap:6px;}
+
+/* ══ LEADERBOARD ══ */
+#leaderboard-screen{background:linear-gradient(160deg,#050d1e,var(--navy));text-align:center;}
+.lb-title{font-family:'Cormorant Garamond',serif;font-size:clamp(26px,4vw,44px);color:var(--gold);margin-bottom:4px;}
+.lb-sub{font-size:12px;color:rgba(255,255,255,.35);letter-spacing:2px;margin-bottom:20px;}
+.lb-table{max-width:560px;width:100%;}
+.lb-row{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;margin-bottom:8px;animation:fadeUp .5s ease forwards;opacity:0;}
+.lb-rank{font-family:'Bebas Neue',sans-serif;font-size:22px;color:rgba(255,255,255,.3);}
+.lb-rank.gold-r{color:var(--gold);}
+.lb-rank.silver-r{color:#c0c0c0;}
+.lb-rank.bronze-r{color:#cd7f32;}
+.lb-name{text-align:left;font-weight:600;font-size:14px;}
+.lb-detail{font-size:11px;color:rgba(255,255,255,.35);text-align:left;}
+.lb-score{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--gold);}
+
+/* ══ SUBMISSION OVERLAY ══ */
+#submitting-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.85);
+  z-index:999;align-items:center;justify-content:center;
+  flex-direction:column;gap:16px;text-align:center;
+  backdrop-filter:blur(10px);
+}
+#submitting-overlay.show{display:flex;}
+.submit-spinner{
+  width:50px;height:50px;
+  border:3px solid rgba(212,168,67,.2);
+  border-top-color:var(--gold);
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* TOP BAR */
+.top-bar{position:fixed;top:0;left:0;right:0;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.4);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.06);z-index:100;}
+.top-logo{width:32px;height:32px;object-fit:contain;background:#fff;border-radius:50%;padding:2px;}
+.top-name{font-size:12px;font-weight:700;color:var(--gold);letter-spacing:1px;}
+.top-score-chip{background:rgba(212,168,67,.15);border:1px solid rgba(212,168,67,.3);padding:4px 12px;border-radius:20px;font-size:12px;color:var(--gold);font-weight:700;}
+
+.confetti-piece{position:fixed;width:8px;height:8px;animation:confettiFall linear forwards;pointer-events:none;z-index:9999;border-radius:2px;}
+
+/* SUCCESS BOX */
+.success-box{
+  background:rgba(27,77,46,.2);
+  border:1px solid var(--green2);
+  border-radius:16px;padding:16px 20px;
+  margin-top:12px;font-size:13px;
+  color:rgba(255,255,255,.7);
+  max-width:380px;text-align:center;
+  line-height:1.6;
+}
+</style>
+</head>
+<body>
+
+<div class="stars-bg" id="starsBg"></div>
+
+<div class="top-bar" id="topBar" style="display:none">
+  <div style="display:flex;align-items:center;gap:8px">
+    <img class="top-logo" src="/mnt/user-data/uploads/1000339756.jpg" alt="NEEPS">
+    <span class="top-name">NEEPS 2026</span>
+  </div>
+  <div class="top-score-chip">⭐ <span id="topScore">0</span> pts</div>
+</div>
+
+<!-- SUBMITTING OVERLAY -->
+<div id="submitting-overlay">
+  <div class="submit-spinner"></div>
+  <div style="color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:22px">Saving your data...</div>
+  <div style="color:rgba(255,255,255,.4);font-size:13px">Submitting to NEEPS Google Sheet</div>
+</div>
+
+<!-- ══════════ LANDING ══════════ -->
+<div class="screen active" id="landing">
+  <img class="land-logo" src="/mnt/user-data/uploads/1000339756.jpg" alt="NEEPS">
+  <h1 class="land-title"><span style="color:var(--gold)">NEEPS</span> Challenge<br>2026–27</h1>
+  <p class="land-sub">Play · Learn · Win · Discover Our School</p>
+
+  <div class="social-row">
+    <a class="soc-btn soc-insta" href="https://www.instagram.com/neeps._official?igsh=MWJkaGV5dDFoc29qYg==" target="_blank">📸 Instagram</a>
+    <a class="soc-btn soc-fb" href="https://www.facebook.com/share/1CGdDDxkma/" target="_blank">👍 Facebook</a>
+    <a class="soc-btn soc-yt" href="https://youtube.com/@neeps5238" target="_blank">▶️ YouTube</a>
+    <a class="soc-btn soc-wa" href="https://wa.me/916901006554" target="_blank">💬 WhatsApp</a>
+  </div>
+
+  <div style="display:flex;flex-direction:column;align-items:center;gap:12px;position:relative;z-index:1">
+    <button class="btn btn-gold" onclick="showScreen('register')" style="font-size:18px;padding:16px 44px">🎮 Play Now & Win!</button>
+    <span style="font-size:11px;color:rgba(255,255,255,.3);letter-spacing:2px">FREE TO PLAY · EARN POINTS · WIN PRIZES</span>
+    <button class="btn btn-outline" onclick="showScreen('leaderboard-screen')" style="padding:8px 22px;font-size:13px">🏆 Leaderboard</button>
+  </div>
+</div>
+
+<!-- ══════════ REGISTER ══════════ -->
+<div class="screen" id="register">
+  <div class="reg-card">
+    <div class="reg-title">🎯 Join the Challenge</div>
+    <div class="reg-sub">Fill details to play & appear on leaderboard</div>
+
+    <div class="field">
+      <label>Full Name *</label>
+      <input type="text" id="reg-name" placeholder="e.g. Rahul Sharma" maxlength="50">
+    </div>
+    <div class="field">
+      <label>Email (optional)</label>
+      <input type="email" id="reg-email" placeholder="e.g. rahul@gmail.com">
+    </div>
+    <div class="field">
+      <label>Mobile Number *</label>
+      <input type="tel" id="reg-phone" placeholder="e.g. 9876543210" maxlength="15">
+    </div>
+    <div class="field">
+      <label>Location / City *</label>
+      <input type="text" id="reg-location" placeholder="e.g. Lakhimpur, Assam" maxlength="50">
+    </div>
+    <div class="field">
+      <label>Interested In?</label>
+      <select id="reg-interest">
+        <option value="Boys hostel">Boys Hostel</option>
+        <option value="Girls hostel">Girls Hostel</option>
+        <option value="Day schooler">Day Schooler / Admission</option>
+        <option value="Just playing">Just Playing</option>
+      </select>
+    </div>
+
+    <div id="reg-err" style="color:#ff6b6b;font-size:12px;margin-bottom:8px;min-height:16px"></div>
+    <button class="btn btn-gold" onclick="registerUser()" style="width:100%;font-size:16px;padding:15px">🚀 Start Playing!</button>
+    <div style="text-align:center;margin-top:10px">
+      <button class="btn btn-outline" onclick="showScreen('landing')" style="padding:8px 20px;font-size:12px">← Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ HUB ══════════ -->
+<div class="screen" id="hub">
+  <div class="hub-welcome">Welcome, <span style="color:var(--gold)" id="hub-name">Player</span>! 👋</div>
+  <div style="font-size:13px;color:rgba(255,255,255,.4);margin-bottom:8px;letter-spacing:1px">Choose a game to earn points</div>
+  <div class="score-display">⭐ Score: <span id="hub-score">0</span> pts</div>
+
+  <div class="games-grid">
+    <div class="game-card" id="gc-quiz" onclick="startQuiz()">
+      <div class="gc-pts">+30 pts</div>
+      <div class="gc-icon">🧠</div>
+      <div class="gc-name">NEEPS Quiz</div>
+      <div class="gc-desc">10 questions</div>
+    </div>
+    <div class="game-card" id="gc-spin" onclick="startSpin()">
+      <div class="gc-pts">+20 pts</div>
+      <div class="gc-icon">🎡</div>
+      <div class="gc-name">Spin & Win</div>
+      <div class="gc-desc">Spin the wheel</div>
+    </div>
+    <div class="game-card" id="gc-memory" onclick="startMemory()">
+      <div class="gc-pts">+25 pts</div>
+      <div class="gc-icon">🃏</div>
+      <div class="gc-name">Memory Match</div>
+      <div class="gc-desc">Match the cards</div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+    <button class="btn btn-gold" onclick="finishAll()">🏆 Finish & Save Score</button>
+    <button class="btn btn-outline" onclick="showScreen('leaderboard-screen')">📊 Leaderboard</button>
+  </div>
+</div>
+
+<!-- ══════════ QUIZ ══════════ -->
+<div class="screen" id="quiz-screen">
+  <div class="quiz-header">
+    <div class="quiz-q-num" id="quiz-qnum">Question 1 of 10</div>
+    <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-fill" style="width:0%"></div></div>
+  </div>
+  <div class="quiz-question" id="quiz-q">Loading...</div>
+  <div class="quiz-options" id="quiz-opts"></div>
+  <div class="quiz-feedback" id="quiz-fb"></div>
+  <div style="margin-top:14px;text-align:center">
+    <button class="btn btn-outline" onclick="endQuiz()" style="padding:8px 20px;font-size:13px">✕ Exit Quiz</button>
+  </div>
+</div>
+
+<!-- ══════════ SPIN ══════════ -->
+<div class="screen" id="spin-screen">
+  <div class="spin-title">🎡 Spin & <span style="color:var(--gold)">Win!</span></div>
+  <div style="font-size:13px;color:rgba(255,255,255,.4);margin-bottom:16px;letter-spacing:1px">Spin to discover NEEPS facts!</div>
+  <div class="wheel-wrap">
+    <div class="wheel-pointer"></div>
+    <canvas id="wheelCanvas" width="260" height="260"></canvas>
+  </div>
+  <div class="spin-result" id="spin-result" style="margin:12px 0">Press spin to start!</div>
+  <button class="btn btn-gold" id="spinBtn" onclick="doSpin()">🎯 SPIN!</button>
+  <div style="margin-top:14px">
+    <button class="btn btn-outline" onclick="showScreen('hub')" style="padding:8px 20px;font-size:13px">← Back</button>
+  </div>
+</div>
+
+<!-- ══════════ MEMORY ══════════ -->
+<div class="screen" id="memory-screen">
+  <div class="mem-title">🃏 Memory <span style="color:var(--gold)">Match</span></div>
+  <div class="mem-stats">Moves: <span id="mem-moves">0</span> &nbsp;|&nbsp; Pairs: <span id="mem-pairs">0</span>/8 &nbsp;|&nbsp; <span id="mem-time">0s</span></div>
+  <div class="mem-grid" id="memGrid"></div>
+  <button class="btn btn-outline" onclick="showScreen('hub')" style="padding:8px 20px;font-size:13px">← Back</button>
+</div>
+
+<!-- ══════════ RESULTS ══════════ -->
+<div class="screen" id="results-screen">
+  <div class="result-trophy" id="result-trophy">🏆</div>
+  <div class="result-name">Great job, <span style="color:var(--gold)" id="result-name-txt">Player</span>!</div>
+  <div class="result-score" id="result-score-num">0</div>
+  <div class="result-label">TOTAL POINTS</div>
+  <div class="badges-row" id="badges-row"></div>
+
+  <div class="success-box" id="success-box" style="display:none">
+    ✅ Your data has been saved to NEEPS database!<br>
+    Our team will contact you soon. 📞
+  </div>
+
+  <div style="margin:16px 0;font-size:13px;color:rgba(255,255,255,.4);max-width:320px;text-align:center">
+    Follow us & stay connected with NEEPS! 🎓
+  </div>
+
+  <div class="social-row">
+    <a class="soc-btn soc-insta" href="https://www.instagram.com/neeps._official?igsh=MWJkaGV5dDFoc29qYg==" target="_blank">📸 Instagram</a>
+    <a class="soc-btn soc-fb" href="https://www.facebook.com/share/1CGdDDxkma/" target="_blank">👍 Facebook</a>
+    <a class="soc-btn soc-yt" href="https://youtube.com/@neeps5238" target="_blank">▶️ YouTube</a>
+    <a class="soc-btn soc-wa" href="https://wa.me/916901006554" target="_blank">💬 WhatsApp</a>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+    <button class="btn btn-gold" onclick="showScreen('leaderboard-screen')">🏆 Leaderboard</button>
+    <button class="btn btn-green" onclick="playAgain()">🎮 Play Again</button>
+  </div>
+</div>
+
+<!-- ══════════ LEADERBOARD ══════════ -->
+<div class="screen" id="leaderboard-screen">
+  <div class="lb-title">🏆 Leaderboard</div>
+  <div class="lb-sub">Top Players — NEEPS Challenge 2026</div>
+  <div class="lb-table" id="lbTable"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px">
+    <button class="btn btn-gold" onclick="showScreen('landing')">🏠 Home</button>
+    <button class="btn btn-outline" onclick="exportCSV()">📥 Export (Admin)</button>
+  </div>
+  <div style="font-size:10px;color:rgba(255,255,255,.15);margin-top:12px;letter-spacing:1px">
+    Data auto-saved to NEEPS Google Sheet
+  </div>
+</div>
+
+<script>
+// ── GOOGLE FORM CONFIG ──
+// Form ID extracted from your URL
+const FORM_ID = '1FAIpQLSfz5kxKmbXXxHnXE24WA_CTbfBYKHZNizwpTQ7e1Rp_7pzxpA';
+const FORM_URL = `https://docs.google.com/forms/d/e/${FORM_ID}/formResponse`;
+
+// These are the entry IDs from your Google Form fields
+// Field order: Email, Full Name, Mobile No, Location, Interested In
+const ENTRY = {
+  email:    'entry.1662906063',
+  name:     'entry.1045781291',
+  phone:    'entry.1166974658',
+  location: 'entry.1819301243',
+  interest: 'entry.726795700'
+};
+
+// ── STARS ──
+const sb = document.getElementById('starsBg');
+for(let i=0;i<80;i++){
+  const s=document.createElement('div');s.className='star-p';
+  const sz=Math.random()*2.5+.5;
+  s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s;`;
+  sb.appendChild(s);
+}
+
+// ── DATA ──
+let currentUser = null;
+let players = JSON.parse(localStorage.getItem('neeps_players_v2')||'[]');
+let gameScores = {quiz:0,spin:0,memory:0};
+let gamesCompleted = {quiz:false,spin:false,memory:false};
+
+// ── SCREENS ──
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('topBar').style.display=(id==='landing'||id==='register')?'none':'flex';
+  if(id==='leaderboard-screen') renderLeaderboard();
+  window.scrollTo(0,0);
+}
+
+// ── SUBMIT TO GOOGLE FORM ──
+async function submitToGoogleForm(user){
+  try{
+    const overlay = document.getElementById('submitting-overlay');
+    overlay.classList.add('show');
+
+    const params = new URLSearchParams();
+    params.append(ENTRY.email,    user.email    || '');
+    params.append(ENTRY.name,     user.name     || '');
+    params.append(ENTRY.phone,    user.phone    || '');
+    params.append(ENTRY.location, user.location || '');
+    params.append(ENTRY.interest, user.interest || '');
+
+    // Use no-cors mode — Google Form doesn't support CORS
+    await fetch(FORM_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type':'application/x-www-form-urlencoded'},
+      body: params.toString()
+    });
+
+    overlay.classList.remove('show');
+    return true;
+  } catch(e){
+    document.getElementById('submitting-overlay').classList.remove('show');
+    return false;
+  }
+}
+
+// ── REGISTER ──
+function registerUser(){
+  const name     = document.getElementById('reg-name').value.trim();
+  const email    = document.getElementById('reg-email').value.trim();
+  const phone    = document.getElementById('reg-phone').value.trim();
+  const location = document.getElementById('reg-location').value.trim();
+  const interest = document.getElementById('reg-interest').value;
+  const err      = document.getElementById('reg-err');
+
+  if(!name){err.textContent='⚠️ Please enter your name';return;}
+  if(!phone||phone.length<8){err.textContent='⚠️ Please enter a valid mobile number';return;}
+  if(!location){err.textContent='⚠️ Please enter your location';return;}
+  err.textContent='';
+
+  currentUser = {
+    id:Date.now(), name, email, phone,
+    location, interest, score:0,
+    timestamp:new Date().toLocaleString('en-IN'),
+    games:{}
+  };
+  gameScores = {quiz:0,spin:0,memory:0};
+  gamesCompleted = {quiz:false,spin:false,memory:false};
+
+  document.getElementById('hub-name').textContent = name.split(' ')[0];
+  document.getElementById('hub-score').textContent = '0';
+  document.getElementById('topScore').textContent = '0';
+  updateGameCards();
+  showScreen('hub');
+}
+
+function updateScore(){
+  const total = gameScores.quiz+gameScores.spin+gameScores.memory;
+  document.getElementById('hub-score').textContent = total;
+  document.getElementById('topScore').textContent = total;
+  if(currentUser) currentUser.score = total;
+}
+
+function updateGameCards(){
+  ['quiz','spin','memory'].forEach(g=>{
+    document.getElementById('gc-'+g).classList.toggle('completed',gamesCompleted[g]);
+  });
+}
+
+// ── QUIZ ──
+const quizData=[
+  {q:"What is the full name of NEEPS?",opts:["North East English Public School","North Eastern English Primary School","North East Education Public School","Northeast English Primary School"],ans:0},
+  {q:"Where is NEEPS located?",opts:["Guwahati, Assam","Bejibari, Laluk, Lakhimpur","Dibrugarh, Assam","Jorhat, Assam"],ans:1},
+  {q:"What is the NEEPS school motto?",opts:["Learn and Grow","Knowledge Shared is Knowledge Squared","Education for All","Bright Minds Better Future"],ans:1},
+  {q:"NEEPS offers hostel facility for:",opts:["Boys only","Girls only","Both Boys and Girls","Neither"],ans:2},
+  {q:"Which classes does NEEPS offer?",opts:["Class 1-8 only","Class 5-10 only","Play Group to Class X","Only higher secondary"],ans:2},
+  {q:"What is the NEEPS website?",opts:["www.neeps.com","www.neepslaluk.in","www.neeps.in","www.neepsedu.org"],ans:2},
+  {q:"NEEPS offers which special activity?",opts:["Swimming","Martial Arts","Horse Riding","Only Robotics"],ans:1},
+  {q:"What transport facility does NEEPS provide?",opts:["Bus facility","Van facility","Auto facility","No transport"],ans:1},
+  {q:"NEEPS school is situated in which state?",opts:["Nagaland","Meghalaya","Assam","Manipur"],ans:2},
+  {q:"NEEPS is known for:",opts:["Only sports","Building Bright Futures","Only arts","Govt exams only"],ans:1}
+];
+let qIdx=0,qScore=0,answered=false;
+
+function startQuiz(){qIdx=0;qScore=0;answered=false;showScreen('quiz-screen');loadQuestion();}
+function loadQuestion(){
+  if(qIdx>=quizData.length){endQuiz();return;}
+  answered=false;
+  const q=quizData[qIdx];
+  document.getElementById('quiz-qnum').textContent=`Question ${qIdx+1} of ${quizData.length}`;
+  document.getElementById('quiz-fill').style.width=`${(qIdx/quizData.length)*100}%`;
+  document.getElementById('quiz-q').textContent=q.q;
+  document.getElementById('quiz-fb').textContent='';
+  const opts=document.getElementById('quiz-opts');opts.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='q-opt';b.textContent=o;
+    b.onclick=()=>answerQ(i,b);opts.appendChild(b);
+  });
+}
+function answerQ(idx,btn){
+  if(answered)return;answered=true;
+  const q=quizData[qIdx];
+  if(idx===q.ans){btn.classList.add('correct');qScore+=3;document.getElementById('quiz-fb').innerHTML='<span style="color:#2a7a47">✅ Correct! +3 pts</span>';confetti();}
+  else{btn.classList.add('wrong');document.querySelectorAll('.q-opt')[q.ans].classList.add('correct');document.getElementById('quiz-fb').innerHTML='<span style="color:#e74c3c">❌ Wrong!</span>';}
+  setTimeout(()=>{qIdx++;loadQuestion();},1500);
+}
+function endQuiz(){
+  gameScores.quiz=qScore;gamesCompleted.quiz=true;
+  updateScore();updateGameCards();
+  showScreen('hub');showToast(`Quiz done! +${qScore} pts 🧠`);
+}
+
+// ── SPIN ──
+const wheelSegs=[
+  {label:"Smart Classes",color:"#1b4d2e",pts:5,emoji:"📱"},
+  {label:"Martial Arts",color:"#1a2d5a",pts:5,emoji:"🥋"},
+  {label:"Boys Hostel",color:"#1565c0",pts:10,emoji:"🏠"},
+  {label:"Girls Hostel",color:"#6a1b6e",pts:10,emoji:"🏡"},
+  {label:"+20 Bonus!",color:"#8b6914",pts:20,emoji:"⭐"},
+  {label:"Van Facility",color:"#1b4d2e",pts:5,emoji:"🚐"},
+  {label:"Arts & Dance",color:"#7b1a4a",pts:5,emoji:"🎨"},
+  {label:"Admission Info",color:"#1a3a5c",pts:15,emoji:"🎓"}
+];
+let wheelAngle=0,isSpinning=false,wheelSpun=false;
+
+function drawWheel(angle){
+  const canvas=document.getElementById('wheelCanvas');
+  const ctx=canvas.getContext('2d');
+  const cx=130,cy=130,r=122;
+  const n=wheelSegs.length,arc=2*Math.PI/n;
+  ctx.clearRect(0,0,260,260);
+  wheelSegs.forEach((seg,i)=>{
+    const start=angle+i*arc;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,start+arc);ctx.closePath();
+    ctx.fillStyle=seg.color;ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.15)';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(start+arc/2);ctx.textAlign='right';
+    ctx.fillStyle='#fff';ctx.font='bold 11px DM Sans';
+    ctx.fillText(seg.emoji+' '+seg.label,r-6,4);ctx.restore();
+  });
+  ctx.beginPath();ctx.arc(cx,cy,20,0,2*Math.PI);
+  ctx.fillStyle='#000';ctx.fill();
+  ctx.strokeStyle=var_gold();ctx.lineWidth=2.5;ctx.stroke();
+  ctx.fillStyle='#d4a843';ctx.font='bold 10px DM Sans';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('NEEPS',cx,cy);
+}
+function var_gold(){return '#d4a843';}
+
+function doSpin(){
+  if(isSpinning)return;isSpinning=true;
+  document.getElementById('spinBtn').disabled=true;
+  document.getElementById('spin-result').textContent='Spinning... 🌀';
+  const extra=5*2*Math.PI+Math.random()*2*Math.PI;
+  const dur=4000,start=performance.now(),startAngle=wheelAngle;
+  function frame(now){
+    const elapsed=now-start,progress=Math.min(elapsed/dur,1);
+    const ease=1-Math.pow(1-progress,4);
+    wheelAngle=startAngle+extra*ease;
+    drawWheel(wheelAngle);
+    if(progress<1){requestAnimationFrame(frame);}
+    else{
+      isSpinning=false;
+      const n=wheelSegs.length,arc=2*Math.PI/n;
+      const norm=((-wheelAngle%(2*Math.PI))+(2*Math.PI))%(2*Math.PI);
+      const idx=Math.floor(norm/arc)%n;
+      const seg=wheelSegs[idx];
+      if(!wheelSpun){gameScores.spin+=seg.pts;gamesCompleted.spin=true;wheelSpun=true;updateScore();updateGameCards();}
+      document.getElementById('spin-result').innerHTML=`${seg.emoji} <strong style="color:var(--gold)">${seg.label}</strong><br><small style="color:rgba(255,255,255,.5)">+${seg.pts} pts earned!</small>`;
+      document.getElementById('spinBtn').textContent='🔄 Spin Again';
+      document.getElementById('spinBtn').disabled=false;
+      confetti();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+function startSpin(){wheelSpun=false;wheelAngle=0;showScreen('spin-screen');drawWheel(0);}
+
+// ── MEMORY ──
+const memEmojis=['📚','🎓','🏫','🥋','🎨','🚐','🏆','⭐'];
+let memCards=[],memFlipped=[],memMatched=0,memMoves=0,memTimer=null,memSecs=0,memLock=false;
+
+function startMemory(){
+  memMatched=0;memMoves=0;memSecs=0;memFlipped=[];memLock=false;
+  clearInterval(memTimer);
+  memCards=[...memEmojis,...memEmojis].sort(()=>Math.random()-.5);
+  showScreen('memory-screen');
+  document.getElementById('mem-moves').textContent='0';
+  document.getElementById('mem-pairs').textContent='0';
+  document.getElementById('mem-time').textContent='0s';
+  renderMemGrid();
+  memTimer=setInterval(()=>{memSecs++;document.getElementById('mem-time').textContent=memSecs+'s';},1000);
+}
+function renderMemGrid(){
+  const g=document.getElementById('memGrid');g.innerHTML='';
+  memCards.forEach((emoji,i)=>{
+    const card=document.createElement('div');card.className='mem-card';card.dataset.idx=i;
+    card.innerHTML=`<div class="mem-inner"><div class="mem-front">❓</div><div class="mem-back">${emoji}</div></div>`;
+    card.onclick=()=>flipCard(i,card);g.appendChild(card);
+  });
+}
+function flipCard(idx,card){
+  if(memLock||memFlipped.length>=2||card.classList.contains('flipped')||card.classList.contains('matched'))return;
+  card.classList.add('flipped');memFlipped.push({idx,card,emoji:memCards[idx]});
+  if(memFlipped.length===2){memMoves++;document.getElementById('mem-moves').textContent=memMoves;memLock=true;setTimeout(checkMatch,700);}
+}
+function checkMatch(){
+  const[a,b]=memFlipped;
+  if(a.emoji===b.emoji){
+    a.card.classList.add('matched');b.card.classList.add('matched');memMatched++;
+    document.getElementById('mem-pairs').textContent=memMatched;confetti();
+    if(memMatched===8){
+      clearInterval(memTimer);
+      const bonus=Math.max(5,25-Math.floor(memMoves/2));
+      gameScores.memory=bonus;gamesCompleted.memory=true;
+      updateScore();updateGameCards();
+      setTimeout(()=>{showScreen('hub');showToast(`Memory done! +${bonus} pts 🃏`);},600);
+    }
+  }else{
+    setTimeout(()=>{a.card.classList.remove('flipped');b.card.classList.remove('flipped');},400);
+  }
+  memFlipped=[];memLock=false;
+}
+
+// ── FINISH & SAVE ──
+async function finishAll(){
+  if(!currentUser)return;
+  const total=gameScores.quiz+gameScores.spin+gameScores.memory;
+  currentUser.score=total;
+  currentUser.games={quiz:gameScores.quiz,spin:gameScores.spin,memory:gameScores.memory};
+
+  // Save locally
+  const existing=players.findIndex(p=>p.phone===currentUser.phone);
+  if(existing>=0){if(players[existing].score<total)players[existing]=currentUser;}
+  else players.push(currentUser);
+  localStorage.setItem('neeps_players_v2',JSON.stringify(players));
+
+  // Submit to Google Form
+  const submitted = await submitToGoogleForm(currentUser);
+
+  // Render results
+  document.getElementById('result-name-txt').textContent=currentUser.name.split(' ')[0];
+  document.getElementById('result-score-num').textContent=total;
+  let trophy='🥉';if(total>=60)trophy='🥇';else if(total>=35)trophy='🥈';
+  document.getElementById('result-trophy').textContent=trophy;
+
+  const br=document.getElementById('badges-row');br.innerHTML='';
+  if(gamesCompleted.quiz)br.innerHTML+='<div class="badge">🧠 Quiz Master</div>';
+  if(gamesCompleted.spin)br.innerHTML+='<div class="badge">🎡 Spin Champ</div>';
+  if(gamesCompleted.memory)br.innerHTML+='<div class="badge">🃏 Memory Pro</div>';
+  if(total>=60)br.innerHTML+='<div class="badge">⭐ Top Scorer</div>';
+
+  if(submitted){
+    document.getElementById('success-box').style.display='block';
+  }
+
+  confetti(50);
+  showScreen('results-screen');
+}
+
+function playAgain(){
+  gameScores={quiz:0,spin:0,memory:0};
+  gamesCompleted={quiz:false,spin:false,memory:false};
+  updateScore();updateGameCards();
+  showScreen('hub');
+}
+
+// ── LEADERBOARD ──
+function renderLeaderboard(){
+  const sorted=[...players].sort((a,b)=>b.score-a.score).slice(0,20);
+  const table=document.getElementById('lbTable');table.innerHTML='';
+  if(!sorted.length){
+    table.innerHTML='<div style="color:rgba(255,255,255,.3);padding:20px;font-size:14px">No players yet! Be the first 🎮</div>';
+    return;
+  }
+  sorted.forEach((p,i)=>{
+    let rc='';if(i===0)rc='gold-r';else if(i===1)rc='silver-r';else if(i===2)rc='bronze-r';
+    const row=document.createElement('div');row.className='lb-row';row.style.animationDelay=(i*.08)+'s';
+    row.innerHTML=`
+      <div class="lb-rank ${rc}">#${i+1}</div>
+      <div><div class="lb-name">${p.name}</div><div class="lb-detail">📍 ${p.location} · ${p.interest}</div></div>
+      <div class="lb-score">${p.score}</div>`;
+    table.appendChild(row);
+  });
+}
+
+// ── EXPORT CSV ──
+function exportCSV(){
+  const data=JSON.parse(localStorage.getItem('neeps_players_v2')||'[]');
+  if(!data.length){alert('No data yet!');return;}
+  let csv='Name,Phone,Email,Location,Interest,Score,Quiz,Spin,Memory,Date\n';
+  data.forEach(p=>{csv+=`"${p.name}","${p.phone}","${p.email||''}","${p.location}","${p.interest}",${p.score},${p.games?.quiz||0},${p.games?.spin||0},${p.games?.memory||0},"${p.timestamp}"\n`;});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='neeps_leads.csv';a.click();
+}
+
+// ── CONFETTI ──
+function confetti(count=15){
+  ['#d4a843','#1b4d2e','#1a2d5a','#f48fb1','#fff'].forEach((color,ci)=>{
+    for(let i=0;i<count/5;i++){
+      const c=document.createElement('div');c.className='confetti-piece';
+      c.style.cssText=`left:${Math.random()*100}vw;background:${color};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*.5}s;width:${6+Math.random()*6}px;height:${6+Math.random()*6}px;border-radius:${Math.random()>.5?'50%':'2px'};`;
+      document.body.appendChild(c);setTimeout(()=>c.remove(),3500);
+    }
+  });
+}
+
+// ── TOAST ──
+function showToast(msg){
+  const t=document.createElement('div');
+  t.style.cssText=`position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(27,77,46,.95);border:1px solid var(--green2);color:#fff;padding:10px 20px;border-radius:30px;font-size:14px;font-weight:600;z-index:999;animation:fadeUp .4s ease;pointer-events:none;white-space:nowrap;`;
+  t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2800);
+}
+
+// Init
+drawWheel(0);
+</script>
+</body>
+</html>
